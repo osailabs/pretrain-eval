@@ -1,0 +1,45 @@
+name: pretrain_fast
+title: Pretraining Fast Proxy
+category: pretraining
+description: >
+  Rapid checkpoint evaluation combining smooth tokenizer-agnostic BPB with high-signal
+  early-pretraining multiple-choice benchmarks (HellaSwag, ARC-Easy, PIQA, WinoGrande).
+default_limit: 500
+tasks:
+  - name: bpb/val_domains
+    engine: native_bpb
+    description: Tokenizer-agnostic BPB across web, code, math, and prose validation shards
+    requires_prompt_logprobs: true
+    dataset_path: configs/datasets/sample_val.jsonl
+    text_field: text
+    domain_field: domain
+    max_seq_len: 2048
+    stride: 1024
+  - name: hellaswag
+    engine: lm_eval
+    lm_eval_task: hellaswag
+    description: Commonsense sentence completion (strong smooth scaling signal)
+    requires_prompt_logprobs: true
+    num_fewshot: 0
+    primary_metric: acc_norm
+  - name: arc_easy
+    engine: lm_eval
+    lm_eval_task: arc_easy
+    description: Elementary science multiple-choice reasoning
+    requires_prompt_logprobs: true
+    num_fewshot: 0
+    primary_metric: acc_norm
+  - name: piqa
+    engine: lm_eval
+    lm_eval_task: piqa
+    description: Physical commonsense reasoning
+    requires_prompt_logprobs: true
+    num_fewshot: 0
+    primary_metric: acc_norm
+  - name: winogrande
+    engine: lm_eval
+    lm_eval_task: winogrande
+    description: Coreference resolution
+    requires_prompt_logprobs: true
+    num_fewshot: 0
+    primary_metric: acc

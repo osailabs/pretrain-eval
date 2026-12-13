@@ -1,0 +1,73 @@
+presets:
+  - id: hf_local
+    label: Local HuggingFace / Safetensors
+    description: Load a local HF checkpoint folder or HuggingFace Hub base model via PyTorch.
+    type: hf_local
+    dtype: bfloat16
+    default_model_ref: Qwen/Qwen2.5-0.5B
+
+  - id: vllm_local
+    label: Local vLLM Server
+    description: Local OpenAI-compatible vLLM server (full echo prompt-logprob & BPB support).
+    type: openai_compat
+    base_url: http://127.0.0.1:8001/v1
+    api_mode: completions
+    default_model_ref: ""
+
+  - id: sglang_local
+    label: Local SGLang Server
+    description: Local SGLang OpenAI-compatible runtime with fast prefix caching & prompt logprobs.
+    type: openai_compat
+    base_url: http://127.0.0.1:30000/v1
+    api_mode: completions
+    default_model_ref: ""
+
+  - id: llamacpp_local
+    label: Local llama.cpp Server
+    description: Local llama-server OpenAI-compatible endpoint (supports GGUF quantized base models).
+    type: openai_compat
+    base_url: http://127.0.0.1:8080/v1
+    api_mode: completions
+    default_model_ref: ""
+
+  - id: together_api
+    label: Together AI (Completions)
+    description: Remote serverless/dedicated base models via Together /v1/completions (supports echo logprobs).
+    type: openai_compat
+    base_url: https://api.together.xyz/v1
+    api_key_env: TOGETHER_API_KEY
+    api_mode: completions
+    default_model_ref: meta-llama/Meta-Llama-3.1-8B
+
+  - id: fireworks_api
+    label: Fireworks AI
+    description: Remote OpenAI-compatible endpoint via Fireworks AI.
+    type: openai_compat
+    base_url: https://api.fireworks.ai/inference/v1
+    api_key_env: FIREWORKS_API_KEY
+    api_mode: auto
+    default_model_ref: ""
+
+  - id: openrouter_api
+    label: OpenRouter
+    description: Remote multi-provider API (probe first to verify echo logprobs vs generative-only).
+    type: openai_compat
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    api_mode: auto
+    default_model_ref: ""
+
+  - id: openai_api
+    label: OpenAI-Compatible Custom API
+    description: Any OpenAI-compatible base URL with optional API key env var.
+    type: openai_compat
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    api_mode: auto
+    default_model_ref: ""
+
+  - id: mock_smoke
+    label: Mock Backend (Dry Run / CI)
+    description: Instant deterministic backend for smoke-testing the UI, job queue, and repo JSON output.
+    type: mock
+    default_model_ref: mock-base-1b

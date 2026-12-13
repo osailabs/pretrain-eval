@@ -1,0 +1,14 @@
+active_params: 1050000000
+architecture: Llama-1B (24L, 2048d, GQA 4:1)
+data_mix: 55% FineWeb-Edu / 25% code / 15% math / 5% books (WSD anneal)
+description: 1B dense transformer with filtered FineWeb-Edu + higher code/math + WSD annealing at 16k-20k
+extra: {}
+family: llm-1b
+num_params: 1050000000
+run_id: llm-1b-curated-v2
+tags:
+- demo
+- 1b
+- wsd-anneal
+- curated-v2
+tokenizer_id: null

@@ -1,0 +1,120 @@
+{
+  "backend": {
+    "api_key_env": null,
+    "api_mode": "auto",
+    "base_url": null,
+    "device": null,
+    "dtype": "bfloat16",
+    "extra": {},
+    "loader_hook": null,
+    "max_concurrent": 8,
+    "max_seq_len": null,
+    "model_ref": "pretrained/Qwen2.5-0.5B",
+    "quantization": null,
+    "type": "hf_local"
+  },
+  "created_at": "2026-12-01T12:00:00Z",
+  "eval_config": {
+    "batch_size": null,
+    "duration_seconds": 210.0,
+    "git_commit": null,
+    "limit": null,
+    "num_fewshot": null,
+    "runner": "composite",
+    "runner_versions": {},
+    "seed": 42,
+    "suite": "pretrain_fast",
+    "tasks": [
+      "bpb/val_domains",
+      "hellaswag",
+      "arc_easy",
+      "winogrande",
+      "mmlu"
+    ]
+  },
+  "eval_id": "demo_base_qwen2_5-0_5b",
+  "metrics": {
+    "arc_easy": {
+      "acc_norm": {
+        "higher_is_better": true,
+        "samples": 2376,
+        "stderr": 0.0095,
+        "unit": null,
+        "value": 0.618
+      }
+    },
+    "bpb/val_domains": {
+      "bpb": {
+        "higher_is_better": false,
+        "samples": 256,
+        "stderr": 0.004,
+        "unit": "bits/byte",
+        "value": 0.792
+      }
+    },
+    "bpb/val_domains/code": {
+      "bpb": {
+        "higher_is_better": false,
+        "samples": 64,
+        "stderr": 0.005,
+        "unit": "bits/byte",
+        "value": 0.585
+      }
+    },
+    "bpb/val_domains/math": {
+      "bpb": {
+        "higher_is_better": false,
+        "samples": 64,
+        "stderr": 0.006,
+        "unit": "bits/byte",
+        "value": 0.69
+      }
+    },
+    "hellaswag": {
+      "acc_norm": {
+        "higher_is_better": true,
+        "samples": 10042,
+        "stderr": 0.0048,
+        "unit": null,
+        "value": 0.521
+      }
+    },
+    "mmlu": {
+      "acc": {
+        "higher_is_better": true,
+        "samples": 14042,
+        "stderr": 0.0042,
+        "unit": null,
+        "value": 0.476
+      }
+    },
+    "winogrande": {
+      "acc": {
+        "higher_is_better": true,
+        "samples": 1267,
+        "stderr": 0.0135,
+        "unit": null,
+        "value": 0.562
+      }
+    }
+  },
+  "notes": "Demo pretrained baseline (JSON format)",
+  "schema_version": "1.0",
+  "subject": {
+    "active_params": 494000000,
+    "checkpoint_path": null,
+    "family": "qwen2.5",
+    "flops": null,
+    "kind": "pretrained",
+    "name": "Qwen2.5-0.5B",
+    "num_params": 494000000,
+    "run_id": null,
+    "step": null,
+    "tokenizer_id": null,
+    "tokens_seen": 2000000000000
+  },
+  "tags": [
+    "demo",
+    "pretrained-baseline"
+  ]
+}

@@ -1,0 +1,28 @@
+name: base_generative
+title: API-Friendly Generative Base Suite
+category: base_model
+description: >
+  Few-shot generative base-model benchmarks that work over any completions or chat API,
+  even when the provider does not expose prompt logprobs (echo=True).
+tasks:
+  - name: gsm8k
+    engine: lm_eval
+    lm_eval_task: gsm8k
+    description: Grade-school math reasoning (5-shot exact match)
+    requires_prompt_logprobs: false
+    num_fewshot: 5
+    primary_metric: exact_match
+  - name: triviaqa
+    engine: lm_eval
+    lm_eval_task: triviaqa
+    description: Closed-book world knowledge (5-shot exact match)
+    requires_prompt_logprobs: false
+    num_fewshot: 5
+    primary_metric: exact_match
+  - name: squadv2
+    engine: lm_eval
+    lm_eval_task: squadv2
+    description: Extractive reading comprehension
+    requires_prompt_logprobs: false
+    num_fewshot: 0
+    primary_metric: exact

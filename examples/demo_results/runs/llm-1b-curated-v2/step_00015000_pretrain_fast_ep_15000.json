@@ -1,0 +1,119 @@
+{
+  "backend": {
+    "api_key_env": null,
+    "api_mode": "auto",
+    "base_url": null,
+    "device": null,
+    "dtype": "bfloat16",
+    "extra": {},
+    "loader_hook": null,
+    "max_concurrent": 8,
+    "max_seq_len": null,
+    "model_ref": "/checkpoints/llm-1b-curated-v2/step_00015000",
+    "quantization": null,
+    "type": "hf_local"
+  },
+  "created_at": "2026-12-03T06:00:00Z",
+  "eval_config": {
+    "batch_size": null,
+    "duration_seconds": 165.0,
+    "git_commit": null,
+    "limit": null,
+    "num_fewshot": null,
+    "runner": "composite",
+    "runner_versions": {},
+    "seed": 42,
+    "suite": "pretrain_fast",
+    "tasks": [
+      "bpb/val_domains",
+      "hellaswag",
+      "arc_easy",
+      "winogrande",
+      "mmlu"
+    ]
+  },
+  "eval_id": "demo_llm-1b-curated-v2_step_15000",
+  "metrics": {
+    "arc_easy": {
+      "acc_norm": {
+        "higher_is_better": true,
+        "samples": 2376,
+        "stderr": 0.0098,
+        "unit": null,
+        "value": 0.678
+      }
+    },
+    "bpb/val_domains": {
+      "bpb": {
+        "higher_is_better": false,
+        "samples": 256,
+        "stderr": 0.0042,
+        "unit": "bits/byte",
+        "value": 0.731
+      }
+    },
+    "bpb/val_domains/code": {
+      "bpb": {
+        "higher_is_better": false,
+        "samples": 64,
+        "stderr": 0.0055,
+        "unit": "bits/byte",
+        "value": 0.538
+      }
+    },
+    "bpb/val_domains/math": {
+      "bpb": {
+        "higher_is_better": false,
+        "samples": 64,
+        "stderr": 0.0061,
+        "unit": "bits/byte",
+        "value": 0.642
+      }
+    },
+    "hellaswag": {
+      "acc_norm": {
+        "higher_is_better": true,
+        "samples": 10042,
+        "stderr": 0.0049,
+        "unit": null,
+        "value": 0.625
+      }
+    },
+    "mmlu": {
+      "acc": {
+        "higher_is_better": true,
+        "samples": 14042,
+        "stderr": 0.0044,
+        "unit": null,
+        "value": 0.449
+      }
+    },
+    "winogrande": {
+      "acc": {
+        "higher_is_better": true,
+        "samples": 1267,
+        "stderr": 0.0138,
+        "unit": null,
+        "value": 0.614
+      }
+    }
+  },
+  "notes": "",
+  "schema_version": "1.0",
+  "subject": {
+    "active_params": null,
+    "checkpoint_path": "/checkpoints/llm-1b-curated-v2/step_00015000",
+    "family": null,
+    "flops": null,
+    "kind": "checkpoint",
+    "name": "llm-1b-curated-v2@15k",
+    "num_params": null,
+    "run_id": "llm-1b-curated-v2",
+    "step": 15000,
+    "tokenizer_id": null,
+    "tokens_seen": 30000000000
+  },
+  "tags": [
+    "annealing"
+  ]
+}

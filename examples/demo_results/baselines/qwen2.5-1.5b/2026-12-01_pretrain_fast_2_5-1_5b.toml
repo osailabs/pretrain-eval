@@ -1,0 +1,85 @@
+created_at = "2026-12-01T14:00:00Z"
+eval_id = "demo_base_qwen2_5-1_5b"
+notes = "Demo pretrained baseline (TOML format)"
+schema_version = "1.0"
+tags = [
+    "demo",
+    "pretrained-baseline",
+]
+
+[backend]
+api_mode = "auto"
+dtype = "bfloat16"
+max_concurrent = 8
+model_ref = "pretrained/Qwen2.5-1.5B"
+type = "hf_local"
+
+[backend.extra]
+
+[eval_config]
+duration_seconds = 210.0
+runner = "composite"
+seed = 42
+suite = "pretrain_fast"
+tasks = [
+    "bpb/val_domains",
+    "hellaswag",
+    "arc_easy",
+    "winogrande",
+    "mmlu",
+]
+
+[eval_config.runner_versions]
+
+[metrics.arc_easy.acc_norm]
+higher_is_better = true
+samples = 2376
+stderr = 0.0095
+value = 0.756
+
+[metrics."bpb/val_domains".bpb]
+higher_is_better = false
+samples = 256
+stderr = 0.004
+unit = "bits/byte"
+value = 0.695
+
+[metrics."bpb/val_domains/code".bpb]
+higher_is_better = false
+samples = 64
+stderr = 0.005
+unit = "bits/byte"
+value = 0.512
+
+[metrics."bpb/val_domains/math".bpb]
+higher_is_better = false
+samples = 64
+stderr = 0.006
+unit = "bits/byte"
+value = 0.598
+
+[metrics.hellaswag.acc_norm]
+higher_is_better = true
+samples = 10042
+stderr = 0.0048
+value = 0.678
+
+[metrics.mmlu.acc]
+higher_is_better = true
+samples = 14042
+stderr = 0.0042
+value = 0.609
+
+[metrics.winogrande.acc]
+higher_is_better = true
+samples = 1267
+stderr = 0.0135
+value = 0.648
+
+[subject]
+active_params = 1543714304
+family = "qwen2.5"
+kind = "pretrained"
+name = "Qwen2.5-1.5B"
+num_params = 1543714304
+tokens_seen = 2000000000000

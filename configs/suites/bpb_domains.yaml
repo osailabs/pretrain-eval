@@ -1,0 +1,20 @@
+name: bpb_domains
+title: Domain Bits-Per-Byte (BPB)
+category: bpb
+description: >
+  Tokenizer-agnostic language modeling evaluation across web, code, math, and prose domains
+  with position-bucketed BPB for monitoring pretraining convergence and context-window health.
+tasks:
+  - name: bpb/val_domains
+    engine: native_bpb
+    description: Multi-domain validation BPB (automatically emits overall + per-domain breakdowns)
+    requires_prompt_logprobs: true
+    dataset_path: configs/datasets/sample_val.jsonl
+    text_field: text
+    domain_field: domain
+    max_seq_len: 2048
+    stride: 1024
+    position_buckets:
+      - [0, 512]
+      - [512, 2048]
+      - [2048, 8192]

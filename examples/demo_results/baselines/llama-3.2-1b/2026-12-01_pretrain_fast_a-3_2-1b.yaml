@@ -1,0 +1,98 @@
+backend:
+  api_key_env: null
+  api_mode: auto
+  base_url: null
+  device: null
+  dtype: bfloat16
+  extra: {}
+  loader_hook: null
+  max_concurrent: 8
+  max_seq_len: null
+  model_ref: pretrained/Llama-3.2-1B
+  quantization: null
+  type: hf_local
+created_at: '2026-12-01T13:00:00Z'
+eval_config:
+  batch_size: null
+  duration_seconds: 210.0
+  git_commit: null
+  limit: null
+  num_fewshot: null
+  runner: composite
+  runner_versions: {}
+  seed: 42
+  suite: pretrain_fast
+  tasks:
+  - bpb/val_domains
+  - hellaswag
+  - arc_easy
+  - winogrande
+  - mmlu
+eval_id: demo_base_llama-3_2-1b
+metrics:
+  arc_easy:
+    acc_norm:
+      higher_is_better: true
+      samples: 2376
+      stderr: 0.0095
+      unit: null
+      value: 0.655
+  bpb/val_domains:
+    bpb:
+      higher_is_better: false
+      samples: 256
+      stderr: 0.004
+      unit: bits/byte
+      value: 0.738
+  bpb/val_domains/code:
+    bpb:
+      higher_is_better: false
+      samples: 64
+      stderr: 0.005
+      unit: bits/byte
+      value: 0.562
+  bpb/val_domains/math:
+    bpb:
+      higher_is_better: false
+      samples: 64
+      stderr: 0.006
+      unit: bits/byte
+      value: 0.665
+  hellaswag:
+    acc_norm:
+      higher_is_better: true
+      samples: 10042
+      stderr: 0.0048
+      unit: null
+      value: 0.637
+  mmlu:
+    acc:
+      higher_is_better: true
+      samples: 14042
+      stderr: 0.0042
+      unit: null
+      value: 0.452
+  winogrande:
+    acc:
+      higher_is_better: true
+      samples: 1267
+      stderr: 0.0135
+      unit: null
+      value: 0.607
+notes: Demo pretrained baseline (YAML format)
+schema_version: '1.0'
+subject:
+  active_params: 1235814400
+  checkpoint_path: null
+  family: llama-3.2
+  flops: null
+  kind: pretrained
+  name: Llama-3.2-1B
+  num_params: 1235814400
+  run_id: null
+  step: null
+  tokenizer_id: null
+  tokens_seen: 1500000000000
+tags:
+- demo
+- pretrained-baseline

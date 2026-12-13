@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pretrain-eval — Pretraining &amp; Base Model Evaluation Suite</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/vendor/echarts.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PE</div>
+      <span>pretrain-eval</span>
+      <span class="brand-sub" id="repo-pill">loading...</span>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-view="curves">Training Curves</button>
+      <button class="nav-tab" data-view="leaderboard">Leaderboard &amp; Pareto</button>
+      <button class="nav-tab" data-view="launch">Run Eval <span class="badge badge-muted" id="jobs-nav-badge">0</span></button>
+      <button class="nav-tab" data-view="explorer">Explorer &amp; Diff</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="status-pill" id="live-status-pill" title="Active evaluation jobs">
+        <span class="status-dot" id="live-status-dot"></span>
+        <span id="live-status-text">Idle</span>
+      </div>
+      <button class="btn btn-sm" id="btn-refresh" title="Re-scan results/ and configs/ from disk">Refresh</button>
+      <button class="btn btn-sm" id="btn-theme" title="Toggle dark/light theme">Light</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="validation-banner" class="banner banner-warn" style="display:none;"></div>
+
+    <!-- ==================== VIEW 1: TRAINING CURVES ==================== -->
+    <section id="view-curves" class="view active">
+      <div class="grid-curves">
+        <aside class="card stack">
+          <div>
+            <h3 class="card-title">Plot Controls</h3>
+            <p class="card-subtitle">Track pretraining trajectories against pretrained base models.</p>
+          </div>
+
+          <div class="field">
+            <label for="curve-metric">Metric</label>
+            <select id="curve-metric"></select>
+          </div>
+
+          <div class="field">
+            <label>Composite Average (optional)</label>
+            <div class="chip-list" id="curve-composite-chips"></div>
+          </div>
+
+          <div class="field">
+            <label for="curve-xaxis">X-Axis</label>
+            <select id="curve-xaxis">
+              <option value="step">Training Step</option>
+              <option value="tokens_seen">Tokens Seen</option>
+              <option value="flops">Training FLOPs (6ND)</option>
+              <option value="created_at">Timestamp</option>
+            </select>
+          </div>
+
+          <div class="stack" style="gap:7px;">
+            <label class="checkbox-row"><input type="checkbox" id="curve-log-x" /> Log X-axis</label>
+            <label class="checkbox-row"><input type="checkbox" id="curve-log-y" /> Log Y-axis</label>
+            <label class="checkbox-row"><input type="checkbox" id="curve-stderr" checked /> Show ±1 StdErr band</label>
+          </div>
+
+          <div class="field">
+            <label for="curve-ema">EMA Smoothing: <span class="mono" id="curve-ema-val">0.00</span></label>
+            <input type="range" id="curve-ema" min="0" max="0.85" step="0.05" value="0" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label>Pretraining Runs</label>
+            <div class="chip-list" id="curve-run-chips"></div>
+          </div>
+
+          <div class="field">
+            <label>Pin Pretrained Baselines</label>
+            <div class="chip-list" id="curve-baseline-chips"></div>
+          </div>
+        </aside>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="curve-chart-title">Pretraining Progress</h2>
+                <p class="card-subtitle" id="curve-chart-subtitle">Click any point to inspect its committed result file.</p>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm" id="btn-export-png">Export PNG</button>
+                <button class="btn btn-sm" id="btn-export-csv">Export CSV</button>
+              </div>
+            </div>
+            <div id="curves-empty" class="empty-state" style="display:none;">
+              <h3>No evaluation results found in this results directory</h3>
+              <p>Switch to <strong>Run Eval</strong> to launch a local/API eval, import an <code>lm-eval</code> JSON, or preview sample data with <code>uv run pretrain-eval serve --demo</code>.</p>
+            </div>
+            <div id="chart-curves" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Run &amp; Baseline Summary</h3>
+              <span class="small muted" id="curve-direction-hint"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Series / Baseline</th>
+                    <th>Kind</th>
+                    <th class="num">Points</th>
+                    <th class="num">Latest</th>
+                    <th class="num">Best</th>
+                    <th class="num">Max Step</th>
+                    <th class="num">Max Tokens</th>
+                  </tr>
+                </thead>
+                <tbody id="curve-summary-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LEADERBOARD & PARETO ==================== -->
+    <section id="view-leaderboard" class="view">
+      <div class="stack">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <div class="row">
+              <div class="field" style="width:200px;">
+                <label for="lb-run-mode">Pretraining Runs</label>
+                <select id="lb-run-mode">
+                  <option value="best">Best Checkpoint per Run</option>
+                  <option value="latest">Latest Checkpoint per Run</option>
+                  <option value="all">All Individual Evals</option>
+                </select>
+              </div>
+              <div class="field" style="width:210px;">
+                <label for="lb-sort-metric">Primary / Pareto Metric</label>
+                <select id="lb-sort-metric"></select>
+              </div>
+              <div class="field" style="width:185px;">
+                <label for="lb-pareto-x">Pareto X-Axis</label>
+                <select id="lb-pareto-x">
+                  <option value="num_params">Total Parameters</option>
+                  <option value="active_params">Active Parameters</option>
+                  <option value="tokens_seen">Tokens Seen</option>
+                  <option value="flops">Training FLOPs</option>
+                </select>
+              </div>
+            </div>
+            <div class="small muted">Select rows below to overlay models on the Multi-Benchmark Profile chart.</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Scaling &amp; Pareto Frontier</h3>
+                <p class="card-subtitle">Pretrained base models (diamonds) vs. pretraining runs (circles)</p>
+              </div>
+            </div>
+            <div id="chart-pareto" class="chart-box-md"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Multi-Benchmark Profile</h3>
+                <p class="card-subtitle">Compare up to 5 selected models across benchmarks</p>
+              </div>
+            </div>
+            <div id="chart-profile" class="chart-box-md"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Evaluation Matrix</h3>
+            <span class="small muted" id="lb-count-label"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="lb-table">
+              <thead id="lb-head"></thead>
+              <tbody id="lb-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RUN NEW EVAL & LIVE QUEUE ==================== -->
+    <section id="view-launch" class="view">
+      <div class="grid-launch">
+        <div class="card stack">
+          <div class="card-header" style="margin-bottom:4px;">
+            <div>
+              <h2 class="card-title">Launch New Evaluation</h2>
+              <p class="card-subtitle">Runs in an isolated worker subprocess and writes canonical stats to <code>results/</code>.</p>
+            </div>
+            <div class="segmented" id="launch-mode-toggle">
+              <button type="button" class="active" data-mode="single">Single Eval</button>
+              <button type="button" data-mode="sweep">Checkpoint Sweep</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Backend Presets</label>
+            <div class="chip-list" id="preset-chips"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-backend-type">Backend Type</label>
+              <select id="f-backend-type">
+                <option value="hf_local">Local HuggingFace / Safetensors</option>
+                <option value="openai_compat">Local Server / Remote API (OpenAI-compat)</option>
+                <option value="mock">Mock Backend (Dry Run / CI)</option>
+                <option value="custom_ckpt">Custom Checkpoint Hook (Preview)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-model-ref">Model Ref / Path / API Model ID</label>
+              <input type="text" id="f-model-ref" placeholder="Qwen/Qwen2.5-0.5B or /path/to/ckpt" list="probed-models-list" />
+              <datalist id="probed-models-list"></datalist>
+            </div>
+          </div>
+
+          <div id="api-fields" class="form-grid" style="display:none;">
+            <div class="field">
+              <label for="f-base-url">Base URL</label>
+              <input type="text" id="f-base-url" placeholder="http://127.0.0.1:8001/v1" />
+            </div>
+            <div class="field">
+              <label for="f-api-mode">API Endpoint Mode</label>
+              <select id="f-api-mode">
+                <option value="auto">Auto (prefer /completions)</option>
+                <option value="completions">/completions (echo logprobs)</option>
+                <option value="chat">/chat/completions (generative only)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-api-key-env">API Key Env Var (saved in config)</label>
+              <input type="text" id="f-api-key-env" placeholder="TOGETHER_API_KEY" />
+            </div>
+            <div class="field">
+              <label for="f-ephemeral-key">Ephemeral API Key (memory-only, never saved)</label>
+              <input type="password" id="f-ephemeral-key" placeholder="Optional override for this run only" autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="local-fields" class="form-grid-3">
+            <div class="field">
+              <label for="f-dtype">Torch Dtype</label>
+              <select id="f-dtype">
+                <option value="bfloat16">bfloat16</option>
+                <option value="float16">float16</option>
+                <option value="float32">float32</option>
+                <option value="auto">auto</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-device">Device</label>
+              <input type="text" id="f-device" placeholder="cuda:0 / auto / cpu" value="auto" />
+            </div>
+            <div class="field">
+              <label for="f-cuda-visible">CUDA_VISIBLE_DEVICES</label>
+              <input type="text" id="f-cuda-visible" placeholder="e.g. 0 or 0,1" />
+            </div>
+          </div>
+
+          <div id="custom-ckpt-fields" class="field" style="display:none;">
+            <label for="f-loader-hook">Loader Hook (file.py:function_name)</label>
+            <input type="text" id="f-loader-hook" placeholder="loaders/my_pretrain.py:load_model" />
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-sm" id="btn-probe">Test Connection &amp; Probe Capabilities</button>
+            <span id="probe-result" class="small muted"></span>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Single-eval subject fields -->
+          <div id="single-subject-fields" class="stack" style="gap:10px;">
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="f-kind">Subject Kind</label>
+                <select id="f-kind">
+                  <option value="pretrained">Pretrained Base Model</option>
+                  <option value="checkpoint">Pretraining Checkpoint</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-name">Display Name</label>
+                <input type="text" id="f-name" placeholder="Qwen2.5-0.5B or exp01@10k" />
+              </div>
+              <div class="field">
+                <label for="f-family">Model Family</label>
+                <input type="text" id="f-family" placeholder="qwen2.5 / llm-1b" />
+              </div>
+            </div>
+            <div class="form-grid-3" id="checkpoint-meta-fields" style="display:none;">
+              <div class="field">
+                <label for="f-run-id">Run ID</label>
+                <input type="text" id="f-run-id" placeholder="llm-1b-exp01" />
+              </div>
+              <div class="field">
+                <label for="f-step">Step</label>
+                <input type="number" id="f-step" placeholder="10000" />
+              </div>
+              <div class="field">
+                <label for="f-tokens">Tokens Seen</label>
+                <input type="number" id="f-tokens" placeholder="20000000000" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Sweep fields -->
+          <div id="sweep-fields" class="stack" style="display:none; gap:10px;">
+            <div class="form-grid">
+              <div class="field">
+                <label for="s-dir">Checkpoints Directory</label>
+                <input type="text" id="s-dir" placeholder="/path/to/checkpoints/llm-1b-exp01" />
+              </div>
+              <div class="field">
+                <label for="s-glob">Glob Pattern</label>
+                <input type="text" id="s-glob" value="step_*" />
+              </div>
+              <div class="field">
+                <label for="s-run-id">Run ID</label>
+                <input type="text" id="s-run-id" placeholder="llm-1b-exp01" />
+              </div>
+              <div class="field">
+                <label for="s-tokens-per-step">Tokens per Step (optional)</label>
+                <input type="number" id="s-tokens-per-step" placeholder="2000000" />
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="btn-scan-ckpts">Scan Checkpoints</button>
+              <label class="checkbox-row small"><input type="checkbox" id="s-skip-existing" checked /> Skip already evaluated</label>
+            </div>
+            <div id="sweep-candidates" class="table-wrap" style="display:none; max-height:190px; overflow:auto;"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-suite">Benchmark Suite</label>
+              <select id="f-suite"></select>
+            </div>
+            <div class="field">
+              <label for="f-params">Total Parameters (for Pareto/FLOPs)</label>
+              <input type="number" id="f-params" placeholder="1000000000" />
+            </div>
+          </div>
+          <div id="suite-tasks-preview" class="chip-list"></div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="f-limit">Sample Limit (optional)</label>
+              <input type="number" id="f-limit" placeholder="Full suite" />
+            </div>
+            <div class="field">
+              <label for="f-fewshot">Few-Shot Override</label>
+              <input type="number" id="f-fewshot" placeholder="Suite default" />
+            </div>
+            <div class="field">
+              <label for="f-format">Save Format</label>
+              <select id="f-format">
+                <option value="json" selected>JSON (.json)</option>
+                <option value="yaml">YAML (.yaml)</option>
+                <option value="toml">TOML (.toml)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-tags">Tags (comma-separated)</label>
+              <input type="text" id="f-tags" placeholder="baseline, annealing" />
+            </div>
+            <div class="field">
+              <label for="f-notes">Notes</label>
+              <input type="text" id="f-notes" placeholder="Optional run notes" />
+            </div>
+          </div>
+
+          <div class="row" style="justify-content:flex-end; margin-top:4px;">
+            <button type="button" class="btn btn-primary" id="btn-submit-eval">Launch Evaluation</button>
+          </div>
+        </div>
+
+        <!-- Live Job Queue & Terminal -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Live Job Queue</h3>
+                <p class="card-subtitle">Real-time SSE progress from isolated worker subprocesses.</p>
+              </div>
+              <span class="small muted" id="runtime-badges"></span>
+            </div>
+            <div id="jobs-list" class="stack" style="gap:9px; max-height:330px; overflow-y:auto;">
+              <div class="empty-state" style="padding:24px;">No jobs submitted in this server session yet.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="job-log-title">Worker Terminal Output</h3>
+                <p class="card-subtitle" id="job-log-meta">Select any job above to stream its stdout/stderr logs.</p>
+              </div>
+              <div class="row" id="job-log-actions"></div>
+            </div>
+            <pre id="job-terminal" class="terminal">Waiting for job activity...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: EXPLORER & A/B DIFF ==================== -->
+    <section id="view-explorer" class="view">
+      <div class="grid-explorer">
+        <aside class="card stack">
+          <div class="field">
+            <label for="exp-search">Filter Repo Results</label>
+            <input type="text" id="exp-search" placeholder="Search model, run, suite, tag, path..." />
+          </div>
+          <div class="row">
+            <select id="exp-kind" style="flex:1;">
+              <option value="">All Kinds</option>
+              <option value="checkpoint">Checkpoints</option>
+              <option value="pretrained">Pretrained Baselines</option>
+            </select>
+          </div>
+          <div id="explorer-list" class="eval-list"></div>
+        </aside>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Side-by-Side A/B Metric Diff</h3>
+                <p class="card-subtitle">Compare any two checkpoints or pretrained models with significance z-scores.</p>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="field">
+                <label for="diff-a">Baseline (A)</label>
+                <select id="diff-a"></select>
+              </div>
+              <div class="field">
+                <label for="diff-b">Candidate (B)</label>
+                <select id="diff-b"></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Metric</th>
+                    <th class="num">A</th>
+                    <th class="num">B</th>
+                    <th class="num">Delta (B − A)</th>
+                    <th class="num">Rel %</th>
+                    <th class="num">z-score</th>
+                  </tr>
+                </thead>
+                <tbody id="diff-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="inspector-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="inspector-title">Select an eval file to inspect</h3>
+                <p class="card-subtitle mono" id="inspector-path"></p>
+              </div>
+              <div class="row" id="inspector-badges"></div>
+            </div>
+            <div id="inspector-meta" class="chip-list" style="margin-bottom:12px;"></div>
+            <pre id="inspector-raw" class="code-viewer">Click any evaluation in the left list (or any point on a training curve) to inspect its committed JSON/YAML/TOML file.</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

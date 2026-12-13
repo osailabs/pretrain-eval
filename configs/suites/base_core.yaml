@@ -1,0 +1,59 @@
+name: base_core
+title: Core Pretrained Base Suite
+category: base_model
+description: >
+  Standard base-model benchmark battery for apples-to-apples comparisons against published
+  pretrained checkpoints (HellaSwag, ARC-E/C, WinoGrande, MMLU, GSM8K, LAMBADA, + BPB).
+tasks:
+  - name: bpb/val_domains
+    engine: native_bpb
+    description: Multi-domain validation Bits-Per-Byte
+    requires_prompt_logprobs: true
+    dataset_path: configs/datasets/sample_val.jsonl
+    text_field: text
+    domain_field: domain
+    max_seq_len: 2048
+    stride: 1024
+  - name: hellaswag
+    engine: lm_eval
+    lm_eval_task: hellaswag
+    requires_prompt_logprobs: true
+    num_fewshot: 10
+    primary_metric: acc_norm
+  - name: arc_easy
+    engine: lm_eval
+    lm_eval_task: arc_easy
+    requires_prompt_logprobs: true
+    num_fewshot: 0
+    primary_metric: acc_norm
+  - name: arc_challenge
+    engine: lm_eval
+    lm_eval_task: arc_challenge
+    requires_prompt_logprobs: true
+    num_fewshot: 25
+    primary_metric: acc_norm
+  - name: winogrande
+    engine: lm_eval
+    lm_eval_task: winogrande
+    requires_prompt_logprobs: true
+    num_fewshot: 5
+    primary_metric: acc
+  - name: mmlu
+    engine: lm_eval
+    lm_eval_task: mmlu
+    requires_prompt_logprobs: true
+    num_fewshot: 5
+    primary_metric: acc
+  - name: gsm8k
+    engine: lm_eval
+    lm_eval_task: gsm8k
+    description: Grade-school math word problems (5-shot generative)
+    requires_prompt_logprobs: false
+    num_fewshot: 5
+    primary_metric: exact_match
+  - name: lambada_openai
+    engine: lm_eval
+    lm_eval_task: lambada_openai
+    requires_prompt_logprobs: true
+    num_fewshot: 0
+    primary_metric: acc

@@ -1,0 +1,13 @@
+active_params: 1050000000
+architecture: Llama-1B (24L, 2048d, GQA 4:1)
+data_mix: 75% web / 15% code / 10% wiki+books
+description: 1B dense transformer trained on standard web+code mixture (cosine LR)
+extra: {}
+family: llm-1b
+num_params: 1050000000
+run_id: llm-1b-baseline
+tags:
+- demo
+- 1b
+- cosine
+tokenizer_id: null
